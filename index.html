@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" ng-app="tracker" ng-csp>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Exception Tracker</title>
+  <style>
+    [ng-cloak]{display:none}
+    body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1f2328}
+    .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%}
+    th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+    .High{color:#b42318;font-weight:600} .Medium{color:#8a5300}
+    .summary{background:#f4f6f8;padding:4px 16px;border-radius:8px}
+    select,button{font:inherit}
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="Main as vm" ng-cloak>
+  <h1>Order Exception Tracker</h1>
+  <p>Synthetic demo data, as of {{vm.today}}.</p>
+
+  <section class="summary">
+    <h2>Weekly summary (draft)</h2>
+    <p>{{vm.summary.late}} of {{vm.summary.total}} orders are late; {{vm.summary.high}} are high risk.
+       Most common delay reason: {{vm.summary.topReason}} ({{vm.summary.topCount}}).</p>
+    <p ng-if="!vm.summary.escalations.length">No escalations needed.</p>
+    <ul>
+      <li ng-repeat="o in vm.summary.escalations">{{o.id}} ({{o.item}}): {{o.daysLate}} days late, owner {{o.owner}}, no update for {{o.silentDays}} days.</li>
+    </ul>
+  </section>
+
+  <p><label>Risk:
+    <select ng-model="vm.filter">
+      <option value="">All</option><option>High</option><option>Medium</option><option>On track</option>
+    </select></label></p>
+
+  <div class="scroll">
+    <table>
+      <tr><th>Order</th><th>Item</th><th>Owner</th><th>Days late</th><th>Risk</th><th>Next step</th><th></th></tr>
+      <tr ng-repeat="r in vm.rows | filter:vm.matches track by r.id">
+        <td>{{r.id}}</td><td>{{r.item}}</td><td>{{r.owner}}</td><td>{{r.daysLate}}</td>
+        <td ng-class="r.risk">{{r.risk}}</td><td>{{r.nextStep}}</td>
+        <td><button ng-if="r.escalate" ng-click="vm.markUpdated(r)">Mark updated</button></td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>
