@@ -88,3 +88,33 @@ test('invalid planned due date can be corrected with a documented action',()=>{
   const good=Logic.editOrder(bad,{status:'Open',owner:'Ana',reason:'data',due:'2026-12-05',eta:'',note:'Corrected due date from source record'},today);
   assert.equal(Logic.assess(good,today).risk,'On track');
 });
+
+
+test('invalid AngularJS model values cannot silently clear ETA or retain due date', () => {
+  const valid = {status:'In progress',owner:'Ana',reason:'supplier',due:'2026-11-28',eta:'2026-12-04',note:'Called supplier for update'};
+  assert.throws(() => Logic.editOrder(base, {...valid, eta: undefined}, today), /recovery ETA/);
+  assert.throws(() => Logic.editOrder(base, {...valid, due: undefined}, today), /planned due date/);
+  assert.throws(() => Logic.editOrder(base, {...valid, eta: '12\/05\/2026'}, today), /recovery ETA/);
+  assert.throws(() => Logic.editOrder(base, {...valid, due: '12\/05\/2026'}, today), /planned due date/);
+});
+
+test('blank ETA is an intentional, permitted change when explicitly supplied', () => {
+  const changed = Logic.editOrder({...base, eta:'2026-12-04'}, {status:'In progress',owner:'Ana',reason:'supplier',due:base.due,eta:'',note:'Supplier cannot confirm a revised ETA'},today);
+  assert.equal(changed.eta,'');
+  assert.equal(changed.history[0].previousEta,'2026-12-04');
+  assert.equal(changed.history[0].eta,'');
+});
+
+test('changing a late high priority due date leaves a clear audit trail', () => {
+  const late = {...base, priority:'P0', due:'2026-11-25',history:[]};
+  assert.equal(Logic.assess(late,today).risk,'High');
+  const changed = Logic.editOrder(late, {status:'In progress',owner:'Ana',reason:'capacity',due:'2027-01-01',eta:'2027-01-03',note:'Confirmed revised supplier timeline'}, today);
+  assert.equal(Logic.assess(changed,today).risk,'On track');
+  assert.deepEqual({previousDue:changed.history[0].previousDue,due:changed.history[0].due,previousReason:changed.history[0].previousReason,reason:changed.history[0].reason}, {previousDue:'2026-11-25',due:'2027-01-01',previousReason:'supplier',reason:'capacity'});
+});
+
+test('executive report labels active records open orders, not open exceptions', () => {
+  const r = Logic.report([run({due:'2026-12-05'}),run({due:'2026-11-25'})],today);
+  assert.match(r,/Open orders: 2/);
+  assert.doesNotMatch(r,/Open: /);
+});

@@ -6,12 +6,12 @@
   <meta name="description" content="A synthetic hardware order exception demo built with AngularJS and deterministic risk rules.">
   <title>Order Exception Tracker | Operations Demo</title>
   <link rel="stylesheet" href="styles.css">
-  <!-- AngularJS was explicitly requested by the target job posting. It is EOL; use this only for a public demo. -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
-  <script defer src="logic.js"></script>
-  <script defer src="storage.js"></script>
-  <script defer src="data.js"></script>
-  <script defer src="app.js"></script>
+  <!-- Built to practise AngularJS using synthetic data. AngularJS is end-of-life; this is not a production application. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <script src="logic.js"></script>
+  <script src="storage.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </head>
 <body ng-controller="Main as vm" ng-cloak>
   <header class="site-header">
@@ -40,7 +40,7 @@
     <section aria-labelledby="overview-title" class="section">
       <div class="section-heading"><h2 id="overview-title">Operational snapshot</h2><span class="micro">Active orders and exception health</span></div>
       <div class="metrics">
-        <div class="metric"><span>Open exceptions</span><strong>{{vm.summary.active}}</strong><small>Not yet resolved</small></div>
+        <div class="metric"><span>Open orders</span><strong>{{vm.summary.active}}</strong><small>Not yet resolved</small></div>
         <div class="metric"><span>Late orders</span><strong>{{vm.summary.late}}</strong><small>Past planned due date</small></div>
         <div class="metric danger"><span>High risk</span><strong>{{vm.summary.high}}</strong><small>Late P0 or &gt;7 days late</small></div>
         <div class="metric warn"><span>Blocked</span><strong>{{vm.summary.blocked}}</strong><small>Dependency needs action</small></div>
@@ -106,14 +106,14 @@
           <label>Accountable owner<input type="text" required maxlength="80" ng-model="vm.draft.owner"></label>
           <label>Exception status<select required ng-model="vm.draft.status" ng-options="s for s in vm.statuses"></select></label>
           <label>Delay reason<select required ng-model="vm.draft.reason" ng-options="reason for reason in vm.reasons"></select></label>
-          <label>Planned due date<input type="text" ng-model="vm.draft.due" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required></label>
-          <label>Recovery ETA (optional)<input type="text" ng-model="vm.draft.eta" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" aria-describedby="eta-help"><span id="eta-help" class="hint">Leave blank if not yet confirmed</span></label>
+          <label>Planned due date<input type="text" ng-model="vm.draft.due" placeholder="YYYY-MM-DD"></label>
+          <label>Recovery ETA (optional)<input type="text" ng-model="vm.draft.eta" placeholder="YYYY-MM-DD" aria-describedby="eta-help"><span id="eta-help" class="hint">Leave blank if not yet confirmed</span></label>
         </div>
         <label class="notes">Action taken / recovery plan<textarea ng-model="vm.draft.note" maxlength="500" rows="3" required placeholder="Example: Asked supplier for revised ship date; follow up tomorrow."></textarea></label>
         <p class="error" role="alert" ng-if="vm.error">{{vm.error}}</p>
         <div class="toolbar"><button class="button primary" type="submit">Save action</button><button class="button secondary" type="button" ng-click="vm.cancel()">Cancel</button></div>
       </form>
-      <div class="history"><h3>Activity log</h3><p class="muted" ng-if="!vm.currentOrder.history.length">No recorded actions yet.</p><div ng-repeat="event in vm.currentOrder.history | orderBy:'-date' track by $index" class="history-entry"><strong>{{event.date}} · {{event.owner}}</strong><span>{{event.previousStatus}} → {{event.status}}</span><p>{{event.action}}</p></div></div>
+      <div class="history"><h3>Activity log</h3><p class="muted" ng-if="!vm.currentOrder.history.length">No recorded actions yet.</p><div ng-repeat="event in vm.currentOrder.history | orderBy:'-date' track by $index" class="history-entry"><strong>{{event.date}} · {{event.owner}}</strong><span>{{event.previousStatus}} → {{event.status}}</span><p ng-if="event.previousDue !== undefined && event.previousDue !== event.due">Due: {{event.previousDue}} → {{event.due}}</p><p ng-if="event.previousReason !== undefined && event.previousReason !== event.reason">Delay reason: {{event.previousReason}} → {{event.reason}}</p><p ng-if="event.previousEta !== undefined && event.previousEta !== event.eta">Recovery ETA: {{event.previousEta || 'Not set'}} → {{event.eta || 'Not set'}}</p><p>{{event.action}}</p></div></div>
     </section>
   </main>
   <footer class="footer wrap"><span>Order Exception Tracker · AngularJS 1.8.3 demo</span><span>Local-only storage · Synthetic data · No AI model</span></footer>

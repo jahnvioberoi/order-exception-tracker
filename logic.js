@@ -121,8 +121,17 @@
     var status = changes.status;
     var owner = String(changes.owner || '').trim();
     var note = String(changes.note || '').trim();
-    var eta = changes.eta ? String(changes.eta) : '';
-    var due = changes.due === undefined ? order.due : String(changes.due);
+    // Reject invalid/undefined model values rather than silently clearing ETA
+    // or retaining the old due date when a text field fails validation.
+    var has = Object.prototype.hasOwnProperty;
+    if (has.call(changes, 'eta') && typeof changes.eta !== 'string') {
+      throw new Error('Enter a valid recovery ETA or leave it blank.');
+    }
+    var eta = has.call(changes, 'eta') ? changes.eta.trim() : (order.eta || '');
+    if (has.call(changes, 'due') && typeof changes.due !== 'string') {
+      throw new Error('Enter a valid planned due date.');
+    }
+    var due = has.call(changes, 'due') ? changes.due.trim() : order.due;
     var reason = changes.reason;
     if (STATUSES.indexOf(status) === -1) throw new Error('Choose a valid status.');
     if (owner.length < 2 || owner.length > 80) throw new Error('Enter an owner (2–80 characters).');
@@ -138,6 +147,11 @@
       status: status,
       owner: owner,
       action: note,
+      previousDue: order.due,
+      due: due,
+      previousReason: order.reason,
+      reason: reason,
+      previousEta: order.eta || '',
       eta: eta
     });
     return Object.assign({}, order, {
@@ -151,7 +165,7 @@
     var s = summarise(rows, today);
     var lines = [
       'ORDER EXCEPTION STATUS | ' + today,
-      'Open: ' + s.active + ' | Late: ' + s.late + ' | High risk: ' + s.high +
+      'Open orders: ' + s.active + ' | Late: ' + s.late + ' | High risk: ' + s.high +
         ' | Blocked: ' + s.blocked + ' | Needs escalation: ' + s.escalations.length,
       'Last 7 days: ' + s.activity.current.opened + ' created, ' +
         s.activity.current.resolved + ' resolved, ' + s.activity.current.updates + ' updates',

@@ -6,7 +6,7 @@
 
 ## Demo
 
-- **Live demo:** Enable GitHub Pages (`Settings → Pages → Source: GitHub Actions`). A deployment workflow is provided in `.github/workflows/ci-pages.yml`.
+- **Live demo:** https://jahnvioberoi.github.io/order-exception-tracker/ — published through GitHub Actions. Synthetic data only.
 - **Run locally:** Open `index.html` in a browser. An internet connection is needed to load AngularJS 1.8.3 from cdnjs.
 - **Automated tests:** Run `node --test logic.test.js storage.test.js` (Node.js 20+; no install step).
 
@@ -29,13 +29,13 @@
 2. A late order with priority **P0** or **more than 7 days late** is **High** risk; other late orders are **Medium**.
 3. Escalate a **High** risk order if the last recorded update is **more than 2 days old**. A stale timestamp is *not* a proxy for recovery actions.
 4. Missing, malformed, or nonexistent due/update dates are **Data issue**, not silently "On track".
-5. A user must record a substantive **action note** when changing owner, status, reason, or ETA. Changes are timestamped in an **activity log**.
+5. A user must record an **action note** when changing owner, status, reason, due date, or ETA. Changes are timestamped in an **activity log**, including previous and new due dates, delay reasons, and recovery ETAs. Date fields use text inputs and the business rules reject invalid values rather than silently clearing them.
 6. **Resolved** exceptions no longer count as active; reopening them restores active monitoring. This is an exception-tracking status, not proof of physical delivery.
 7. Weekly report shows **created**, **resolved**, and **recorded update** event counts for the latest seven days and the preceding seven days. These are genuine event counts from the demo's history, not inferred shipping-performance trends.
 
 ## Features
 
-- Risk summary: open, overdue, high risk, blocked, escalation, and data-issue counts.
+- Risk summary: open orders, overdue, high risk, blocked, escalation, and data-issue counts.
 - Search, status/risk filters, recommended actions, and escalations needing human review.
 - Edit owner, status, delay reason, planned due date, recovery ETA, and required action note. Review historical changes.
 - Locally persisted updates with **Reset demo** to restore the starting sample.
@@ -44,12 +44,12 @@
 
 ## Design decisions and trade-offs
 
-- **AngularJS 1.8.3** was chosen to demonstrate the framework requested in a specific job profile. AngularJS is **end-of-life** and should not be used for new production systems.
+- **AngularJS 1.8.3** was chosen to practise building a small application with a legacy framework. AngularJS is **end-of-life** and should not be used for new production systems.
 - **Pure business rules** are independent of the AngularJS controller and can be tested with Node's built-in test runner.
 - **No backend or login:** localStorage is intentionally simple and cannot safely handle sensitive information or coordinate concurrent users. Every browser/device has independent data.
 - **No automatic escalation email:** recommendations are displayed to a human. This avoids implying an integration that does not exist.
 - **No AI inference:** the rule-based summary is not a generated AI response. Integrating Gemini/Vertex AI would require a secured backend, server-side credentials, access controls, and output evaluation.
-- **Date handling:** use local calendar dates for "today", UTC calendar-day arithmetic for overdue durations, and relative synthetic fixtures for evergreen demos.
+- **Date handling:** use local calendar dates for "today", UTC calendar-day arithmetic for overdue durations, relative synthetic fixtures for evergreen demos, and validation in the JavaScript rules to reject invalid date input.
 
 ## Limitations / next steps
 
@@ -60,6 +60,6 @@ Not production-ready: no authentication, centralized audit log, database, suppli
 1. Open repository **Settings → Pages**.
 2. Set **Build and deployment → Source → GitHub Actions**.
 3. Push or rerun the **Test and deploy demo** workflow on `main`.
-4. Use the Pages URL displayed by GitHub when deployment succeeds. If Pages is disabled for your account/repository, the dashboard still runs locally.
+4. Check the **Actions** tab for a green **tests** job and **deploy** job, then open the [live demo](https://jahnvioberoi.github.io/order-exception-tracker/).
 
 The static site fetches AngularJS from a public CDN; browser access to that CDN is required. No API keys belong in the frontend or this repository.
