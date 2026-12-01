@@ -1,0 +1,7 @@
+{
+  "name": "order-exception-tracker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AngularJS synthetic operations exception-tracking prototype",
+  "scripts": {"test": "node --test logic.test.js storage.test.js"}
+}

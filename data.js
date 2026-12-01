@@ -1,10 +1,29 @@
-// SYNTHETIC data, invented for this demo.
-window.ORDERS = [
-  { id: 'ORD-101', item: 'Rack frame',    owner: 'Asha',  priority: 'P0', due: '2026-11-25', lastUpdate: '2026-11-26', reason: 'supplier', delivered: false },
-  { id: 'ORD-102', item: 'Power unit',    owner: 'Ben',   priority: 'P1', due: '2026-11-28', lastUpdate: '2026-11-30', reason: 'customs',  delivered: false },
-  { id: 'ORD-103', item: 'Cable kit',     owner: 'Chen',  priority: 'P2', due: '2026-12-08', lastUpdate: '2026-11-29', reason: 'capacity', delivered: false },
-  { id: 'ORD-104', item: 'Cooling fan',   owner: 'Divya', priority: 'P1', due: '2026-11-18', lastUpdate: '2026-11-24', reason: 'supplier', delivered: false },
-  { id: 'ORD-105', item: 'Sensor board',  owner: 'Evan',  priority: 'P0', due: '2026-11-29', lastUpdate: '2026-12-01', reason: 'capacity', delivered: false },
-  { id: 'ORD-106', item: 'Fastener set',  owner: 'Farah', priority: 'P2', due: '2026-11-27', lastUpdate: '2026-11-30', reason: 'data',     delivered: false },
-  { id: 'ORD-107', item: 'Network card',  owner: 'Gita',  priority: 'P1', due: '2026-11-20', lastUpdate: '2026-11-20', reason: 'customs',  delivered: true }
-];
+/* Relative-date, synthetic fixtures keep the demo meaningful after 2026. */
+(function (root) {
+  'use strict';
+  function makeDemoOrders(today) {
+    var d = function (offset) { return Logic.dateOffset(today, offset); };
+    var rows = [
+      ['ORD-101', 'Rack frame', 'Asha', 'P0', -6, -5, 'supplier', 'Open', -9, ''],
+      ['ORD-102', 'Power unit', 'Ben', 'P1', -3, -1, 'customs', 'In progress', -11, d(2)],
+      ['ORD-103', 'Cable kit', 'Chen', 'P2', 7, -2, 'capacity', 'Open', -3, ''],
+      ['ORD-104', 'Cooling fan', 'Divya', 'P1', -13, -7, 'supplier', 'Blocked', -18, d(3)],
+      ['ORD-105', 'Sensor board', 'Evan', 'P0', -2, 0, 'capacity', 'In progress', -4, d(5)],
+      ['ORD-106', 'Fastener set', 'Farah', 'P2', -4, -1, 'data', 'Open', -8, ''],
+      ['ORD-107', 'Network card', 'Gita', 'P1', -11, -9, 'customs', 'Resolved', -15, ''],
+      ['ORD-108', 'Switch module', 'Hana', 'P1', 4, -2, 'other', 'Open', -6, ''],
+      ['ORD-109', 'Storage chassis', 'Ishaan', 'P0', -1, -1, 'supplier', 'Resolved', -5, '']
+    ];
+    return rows.map(function (r) {
+      var status = r[7], resolved = status === 'Resolved';
+      return {
+        id: r[0], item: r[1], owner: r[2], priority: r[3],
+        due: d(r[4]), lastUpdate: d(r[5]), reason: r[6],
+        status: status, createdAt: d(r[8]), eta: r[9],
+        delivered: false, resolvedAt: resolved ? d(r[5]) : null,
+        history: resolved ? [{date: d(r[5]), previousStatus: 'In progress', status: 'Resolved', owner: r[2], action: 'Resolved exception after review', eta: ''}] : []
+      };
+    });
+  }
+  root.makeDemoOrders = makeDemoOrders;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

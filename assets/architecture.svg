@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="260" viewBox="0 0 940 260" role="img" aria-labelledby="title description">
+<title id="title">Order Exception Tracker architecture</title>
+<desc id="description">Synthetic demo fixtures flow to pure business rules and a browser-only AngularJS dashboard. Local storage saves edits. Pure rules and local storage have node tests.</desc>
+<rect x="1" y="1" width="938" height="258" rx="16" fill="#f7f9fc" stroke="#d7e1eb"/>
+<text x="34" y="37" fill="#1f3448" font-size="21" font-family="Arial,sans-serif" font-weight="bold">Order Exception Tracker — architecture</text>
+<g font-family="Arial,sans-serif" font-size="15" text-anchor="middle">
+  <rect x="33" y="75" width="182" height="78" rx="12" fill="#e9f1f5" stroke="#b9d3e0"/>
+  <text x="124" y="106" fill="#1a4157" font-weight="bold">Synthetic fixtures</text>
+  <text x="124" y="127" font-size="12" fill="#567487">data.js</text>
+  <rect x="269" y="75" width="182" height="78" rx="12" fill="#e4f4f2" stroke="#a3d5cc"/>
+  <text x="360" y="106" fill="#18635b" font-weight="bold">Business rules</text>
+  <text x="360" y="127" font-size="12" fill="#41887e">logic.js</text>
+  <rect x="505" y="75" width="182" height="78" rx="12" fill="#eaf0ff" stroke="#b6c7e9"/>
+  <text x="596" y="105" fill="#284c80" font-weight="bold">AngularJS view</text>
+  <text x="596" y="126" font-size="12" fill="#5d77a6">app.js · index.html</text>
+  <rect x="741" y="75" width="166" height="78" rx="12" fill="#fdf0e6" stroke="#edd0b5"/>
+  <text x="824" y="106" fill="#88572e" font-weight="bold">Local storage</text>
+  <text x="824" y="127" font-size="12" fill="#b47f4c">storage.js</text>
+  <rect x="269" y="190" width="418" height="43" rx="10" fill="#fff" stroke="#cbd8e5"/>
+  <text x="478" y="216" fill="#526a81" font-size="13">30 automated tests · data validation · state changes</text>
+</g>
+<g fill="none" stroke="#68849b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M221 114 H261"/><path d="M254 108 L261 114 L254 120"/><path d="M457 114 H497"/><path d="M490 108 L497 114 L490 120"/><path d="M693 114 H733"/><path d="M726 108 L733 114 L726 120"/><path d="M360 153 V185"/><path d="M354 178 L360 185 L366 178"/><path d="M596 153 V185"/><path d="M590 178 L596 185 L602 178"/></g>
+</svg>

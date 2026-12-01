@@ -1,51 +1,122 @@
 <!doctype html>
-<html lang="en" ng-app="tracker" ng-csp>
+<html lang="en" ng-app="tracker">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Order Exception Tracker</title>
-  <style>
-    [ng-cloak]{display:none}
-    body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1f2328}
-    .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%}
-    th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
-    .High{color:#b42318;font-weight:600} .Medium{color:#8a5300}
-    .summary{background:#f4f6f8;padding:4px 16px;border-radius:8px}
-    select,button{font:inherit}
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
-  <script src="data.js"></script>
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A synthetic hardware order exception demo built with AngularJS and deterministic risk rules.">
+  <title>Order Exception Tracker | Operations Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- AngularJS was explicitly requested by the target job posting. It is EOL; use this only for a public demo. -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <script defer src="logic.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body ng-controller="Main as vm" ng-cloak>
-  <h1>Order Exception Tracker</h1>
-  <p>Synthetic demo data, as of {{vm.today}}.</p>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">O</span><span>Operations / Exceptions</span></div>
+      <span class="demo-pill">SYNTHETIC DATA · DEMO ONLY</span>
+    </div>
+  </header>
 
-  <section class="summary">
-    <h2>Weekly summary (draft)</h2>
-    <p>{{vm.summary.late}} of {{vm.summary.total}} orders are late; {{vm.summary.high}} are high risk.
-       Most common delay reason: {{vm.summary.topReason}} ({{vm.summary.topCount}}).</p>
-    <p ng-if="!vm.summary.escalations.length">No escalations needed.</p>
-    <ul>
-      <li ng-repeat="o in vm.summary.escalations">{{o.id}} ({{o.item}}): {{o.daysLate}} days late, owner {{o.owner}}, no update for {{o.silentDays}} days.</li>
-    </ul>
-  </section>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="main-title">
+      <div>
+        <p class="eyebrow">HARDWARE ORDER OPERATIONS</p>
+        <h1 id="main-title">Order Exception Tracker</h1>
+        <p class="lead">Identify delayed components, prioritize risks, track recovery actions, and prepare a concise program update.</p>
+      </div>
+      <div class="intro-actions">
+        <span class="as-of">As of <strong>{{vm.today}}</strong></span>
+        <button type="button" class="button secondary" ng-click="vm.reset()">Reset demo</button>
+      </div>
+    </section>
 
-  <p><label>Risk:
-    <select ng-model="vm.filter">
-      <option value="">All</option><option>High</option><option>Medium</option><option>On track</option>
-    </select></label></p>
+    <div class="notice" role="note"><strong>Prototype scope:</strong> Rules-based AngularJS app with synthetic orders. Data is saved only in this browser. No suppliers, external systems, or AI models are connected.</div>
+    <p class="toast" role="status" ng-if="vm.message">{{vm.message}}</p>
 
-  <div class="scroll">
-    <table>
-      <tr><th>Order</th><th>Item</th><th>Owner</th><th>Days late</th><th>Risk</th><th>Next step</th><th></th></tr>
-      <tr ng-repeat="r in vm.rows | filter:vm.matches track by r.id">
-        <td>{{r.id}}</td><td>{{r.item}}</td><td>{{r.owner}}</td><td>{{r.daysLate}}</td>
-        <td ng-class="r.risk">{{r.risk}}</td><td>{{r.nextStep}}</td>
-        <td><button ng-if="r.escalate" ng-click="vm.markUpdated(r)">Mark updated</button></td>
-      </tr>
-    </table>
-  </div>
+    <section aria-labelledby="overview-title" class="section">
+      <div class="section-heading"><h2 id="overview-title">Operational snapshot</h2><span class="micro">Active orders and exception health</span></div>
+      <div class="metrics">
+        <div class="metric"><span>Open exceptions</span><strong>{{vm.summary.active}}</strong><small>Not yet resolved</small></div>
+        <div class="metric"><span>Late orders</span><strong>{{vm.summary.late}}</strong><small>Past planned due date</small></div>
+        <div class="metric danger"><span>High risk</span><strong>{{vm.summary.high}}</strong><small>Late P0 or &gt;7 days late</small></div>
+        <div class="metric warn"><span>Blocked</span><strong>{{vm.summary.blocked}}</strong><small>Dependency needs action</small></div>
+        <div class="metric"><span>Escalate</span><strong>{{vm.summary.escalations.length}}</strong><small>High risk, stale &gt;2 days</small></div>
+        <div class="metric"><span>Data issues</span><strong>{{vm.summary.dataIssues}}</strong><small>Missing/invalid dates</small></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="update-title" class="section grid-two">
+      <div class="panel">
+        <div class="panel-header"><h2 id="update-title">Program update</h2><span class="micro">Rules-based summary</span></div>
+        <p><strong>{{vm.summary.late}}</strong> of <strong>{{vm.summary.total}}</strong> orders are currently late; <strong>{{vm.summary.escalations.length}}</strong> require escalation review.</p>
+        <p><span class="subtle">Most common current delay:</span> <strong>{{vm.summary.topReason}}</strong> ({{vm.summary.topCount}})</p>
+        <div class="alert-list" ng-if="vm.summary.escalations.length">
+          <div class="alert-row" ng-repeat="o in vm.summary.escalations track by o.id"><span class="dot" aria-hidden="true"></span><span><strong>{{o.id}}</strong> {{o.item}} · {{o.daysLate}} days late · {{o.owner}}</span></div>
+        </div>
+        <p ng-if="!vm.summary.escalations.length" class="muted">No items currently meet the escalation rule.</p>
+        <div class="toolbar compact"><button class="button primary" type="button" ng-click="vm.reportOpen = !vm.reportOpen">{{vm.reportOpen ? 'Hide' : 'Review'}} status report</button><button class="button secondary" type="button" ng-click="vm.copyReport()">Copy report</button></div>
+        <div ng-if="vm.reportOpen" class="report-box"><label for="report">Human-review draft — verify before sharing</label><textarea id="report" rows="12" readonly ng-model="vm.reportText"></textarea></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h2>Last 7 days vs prior 7 days</h2><span class="micro">Based on saved event history</span></div>
+        <table class="mini-table">
+          <thead><tr><th>Activity</th><th>Current 7d</th><th>Previous 7d</th></tr></thead>
+          <tbody>
+            <tr><td>Orders created</td><td>{{vm.summary.activity.current.opened}}</td><td>{{vm.summary.activity.previous.opened}}</td></tr>
+            <tr><td>Exceptions resolved</td><td>{{vm.summary.activity.current.resolved}}</td><td>{{vm.summary.activity.previous.resolved}}</td></tr>
+            <tr><td>Recorded updates</td><td>{{vm.summary.activity.current.updates}}</td><td>{{vm.summary.activity.previous.updates}}</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">Counts use the current date and recorded event dates. This is a small demo, not a supply-chain performance benchmark.</p>
+        <div class="legend"><span class="key high"></span>High risk <span class="key medium"></span>Medium <span class="key good"></span>On track <span class="key data"></span>Data issue</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="orders-title" class="section panel large-panel">
+      <div class="panel-header"><div><h2 id="orders-title">Order worklist</h2><p class="subtle">Open an order to capture owner, status, recovery ETA, and an auditable action.</p></div><span class="micro">{{vm.rows.length}} synthetic records</span></div>
+      <div class="filters">
+        <label>Search orders<input type="search" ng-model="vm.query" placeholder="Order, item, owner..." aria-label="Search orders"></label>
+        <label>Risk<select ng-model="vm.riskFilter"><option value="">All risks</option><option ng-repeat="risk in vm.riskLevels" value="{{risk}}">{{risk}}</option></select></label>
+        <label>Status<select ng-model="vm.statusFilter"><option value="">All statuses</option><option ng-repeat="status in vm.statuses" value="{{status}}">{{status}}</option></select></label>
+      </div>
+      <div class="table-scroll"><table class="worklist">
+        <thead><tr><th>Order / component</th><th>Owner</th><th>Status</th><th>Days late</th><th>Risk</th><th>Recovery ETA</th><th>Next step</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="o in vm.rows | filter:vm.matches track by o.id">
+            <td><strong>{{o.id}}</strong><span class="subtext">{{o.item}} · {{o.priority}}</span></td>
+            <td>{{o.owner}}</td><td>{{o.status}}</td><td>{{o.daysLate}}</td>
+            <td><span class="risk" ng-class="{'risk-high':o.risk==='High','risk-medium':o.risk==='Medium','risk-data':o.risk==='Data issue','risk-good':o.risk==='On track'}">{{o.risk}}</span><span class="subtext" ng-if="o.escalate">Escalation due</span></td>
+            <td>{{o.eta || '—'}}</td><td class="next-step">{{o.nextStep}}</td>
+            <td><button class="button small secondary" type="button" ng-click="vm.manage(o)">Manage</button></td>
+          </tr>
+          <tr ng-if="!(vm.rows | filter:vm.matches).length"><td colspan="8" class="empty">No records match your filters.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="section panel editor" id="edit-panel" ng-if="vm.editingId" aria-labelledby="edit-title">
+      <div class="panel-header"><div><p class="eyebrow">RECORD AN ACTION</p><h2 id="edit-title">Manage {{vm.currentOrder.id}} · {{vm.currentOrder.item}}</h2></div><button class="button secondary small" type="button" ng-click="vm.cancel()">Close</button></div>
+      <p class="subtle">A substantive update is required; changing a timestamp alone cannot silence an escalation.</p>
+      <form ng-submit="vm.save()" novalidate>
+        <div class="edit-grid">
+          <label>Accountable owner<input type="text" required maxlength="80" ng-model="vm.draft.owner"></label>
+          <label>Exception status<select required ng-model="vm.draft.status" ng-options="s for s in vm.statuses"></select></label>
+          <label>Delay reason<select required ng-model="vm.draft.reason" ng-options="reason for reason in vm.reasons"></select></label>
+          <label>Planned due date<input type="text" ng-model="vm.draft.due" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required></label>
+          <label>Recovery ETA (optional)<input type="text" ng-model="vm.draft.eta" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" aria-describedby="eta-help"><span id="eta-help" class="hint">Leave blank if not yet confirmed</span></label>
+        </div>
+        <label class="notes">Action taken / recovery plan<textarea ng-model="vm.draft.note" maxlength="500" rows="3" required placeholder="Example: Asked supplier for revised ship date; follow up tomorrow."></textarea></label>
+        <p class="error" role="alert" ng-if="vm.error">{{vm.error}}</p>
+        <div class="toolbar"><button class="button primary" type="submit">Save action</button><button class="button secondary" type="button" ng-click="vm.cancel()">Cancel</button></div>
+      </form>
+      <div class="history"><h3>Activity log</h3><p class="muted" ng-if="!vm.currentOrder.history.length">No recorded actions yet.</p><div ng-repeat="event in vm.currentOrder.history | orderBy:'-date' track by $index" class="history-entry"><strong>{{event.date}} · {{event.owner}}</strong><span>{{event.previousStatus}} → {{event.status}}</span><p>{{event.action}}</p></div></div>
+    </section>
+  </main>
+  <footer class="footer wrap"><span>Order Exception Tracker · AngularJS 1.8.3 demo</span><span>Local-only storage · Synthetic data · No AI model</span></footer>
+  <noscript><div class="no-js">JavaScript is required to run the dashboard.</div></noscript>
 </body>
 </html>
