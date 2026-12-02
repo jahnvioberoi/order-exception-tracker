@@ -1,65 +1,57 @@
 # Order Exception Tracker
 
-**AngularJS + JavaScript operations dashboard** for a simulated hardware-order workflow. It flags late orders, prioritizes risk, records owner actions and recovery ETAs, and prepares a draft program-status report.
+An interactive **AngularJS and JavaScript operations dashboard** for identifying delayed orders, prioritizing exceptions, assigning owners, and tracking recovery actions in a simulated hardware supply-chain workflow.
 
-> **Scope:** An independent **prototype** using entirely **synthetic** order data. This is not a live supply-chain system. No company data is used or required. Built with AI assistance; all rules are deterministic. No AI model runs inside the app.
+**[Try the live demo](https://jahnvioberoi.github.io/order-exception-tracker/)** · **Tech stack:** AngularJS 1.8.3, JavaScript, HTML/CSS, browser localStorage, Node.js tests
 
-## Demo
+> **Demo scope:** Uses synthetic order data and deterministic business rules. Built with AI assistance; the application itself does **not** run an AI/ML model or connect to real supplier systems.
 
-- **Live demo:** https://jahnvioberoi.github.io/order-exception-tracker/ — published through GitHub Actions. Synthetic data only.
-- **Run locally:** Open `index.html` in a browser. An internet connection is needed to load AngularJS 1.8.3 from cdnjs.
-- **Automated tests:** Run `node --test logic.test.js storage.test.js` (Node.js 20+; no install step).
+## What the dashboard does
 
-## Architecture
+- **Prioritizes exceptions:** Identifies overdue orders, classifies risk, flags stale high-risk items for escalation, and surfaces missing or invalid data.
+- **Tracks ownership and recovery:** Lets users update owners, statuses, delay reasons, due dates, and recovery ETAs. Every update requires an action note and is recorded in an activity history.
+- **Supports operational decisions:** Provides searchable, filterable worklists, suggested next steps, and a summary of open, late, blocked, and high-risk orders.
+- **Generates status reports:** Produces a copyable, human-reviewable summary with escalation details and activity counts for the latest and previous seven-day periods.
+- **Preserves demo changes:** Saves updates in browser localStorage and offers a reset to restore the original sample data.
 
-![Architecture diagram](assets/architecture.svg)
+## Explore the demo
 
-| File | Responsibility |
+1. Open the **[live dashboard](https://jahnvioberoi.github.io/order-exception-tracker/)** and review the risk summary and prioritized order list.
+2. Select an exception, update its owner or recovery plan, and enter an action note. Check the activity history.
+3. Open the status report to see current risks, escalation candidates, and recent operational activity.
+
+Sample orders use dates relative to the current day, so the dashboard remains meaningful over time.
+
+## How it works
+
+![Application architecture](assets/architecture.svg)
+
+The application separates **business logic** from its AngularJS interface:
+
+| Component | Responsibility |
 | --- | --- |
-| `data.js` | Seed *relative-date*, synthetic sample orders. |
-| `logic.js` | Pure validation, risk classification, escalation, 7-day metrics, and activity changes. |
-| `storage.js` | Versioned browser `localStorage` persistence and corruption fallback. |
-| `app.js` | AngularJS controller, filtering, human-in-the-loop updates, report copy, reset. |
-| `index.html`, `styles.css` | Accessible, responsive dashboard and worklist. |
-| `logic.test.js`, `storage.test.js` | Automated unit tests for business rules, transitions, and storage behavior. |
+| [`logic.js`](logic.js) | Date validation, risk classification, escalation rules, activity metrics, and report generation |
+| [`app.js`](app.js) | Dashboard state, filtering, editing, and report interactions |
+| [`data.js`](data.js) | Reproducible synthetic order scenarios |
+| [`storage.js`](storage.js) | Versioned localStorage persistence with fallback behavior |
+| [`logic.test.js`](logic.test.js) and [`storage.test.js`](storage.test.js) | Automated tests for business rules and persistence |
 
-### Business rules
+**Example rule:** An unresolved order is marked high risk when it is overdue and either has priority `P0` or is more than seven days late. High-risk orders with no recorded update for more than two days are flagged for human escalation. Invalid dates are marked as data issues rather than treated as on-track orders.
 
-1. A non-resolved order due before today is **late**.
-2. A late order with priority **P0** or **more than 7 days late** is **High** risk; other late orders are **Medium**.
-3. Escalate a **High** risk order if the last recorded update is **more than 2 days old**. A stale timestamp is *not* a proxy for recovery actions.
-4. Missing, malformed, or nonexistent due/update dates are **Data issue**, not silently "On track".
-5. A user must record an **action note** when changing owner, status, reason, due date, or ETA. Changes are timestamped in an **activity log**, including previous and new due dates, delay reasons, and recovery ETAs. Date fields use text inputs and the business rules reject invalid values rather than silently clearing them.
-6. **Resolved** exceptions no longer count as active; reopening them restores active monitoring. This is an exception-tracking status, not proof of physical delivery.
-7. Weekly report shows **created**, **resolved**, and **recorded update** event counts for the latest seven days and the preceding seven days. These are genuine event counts from the demo's history, not inferred shipping-performance trends.
+## Run and test
 
-## Features
+Open `index.html` in a browser, or use the [hosted demo](https://jahnvioberoi.github.io/order-exception-tracker/). An internet connection is required to load AngularJS from its CDN.
 
-- Risk summary: open orders, overdue, high risk, blocked, escalation, and data-issue counts.
-- Search, status/risk filters, recommended actions, and escalations needing human review.
-- Edit owner, status, delay reason, planned due date, recovery ETA, and required action note. Review historical changes.
-- Locally persisted updates with **Reset demo** to restore the starting sample.
-- Ready-to-copy, explicitly **human-review** program-status report.
-- Responsive mobile/desktop layout, semantic tables, keyboard-accessible native controls.
+To run the tests, use Node.js 20+:
 
-## Design decisions and trade-offs
+```bash
+npm test
+```
 
-- **AngularJS 1.8.3** was chosen to practise building a small application with a legacy framework. AngularJS is **end-of-life** and should not be used for new production systems.
-- **Pure business rules** are independent of the AngularJS controller and can be tested with Node's built-in test runner.
-- **No backend or login:** localStorage is intentionally simple and cannot safely handle sensitive information or coordinate concurrent users. Every browser/device has independent data.
-- **No automatic escalation email:** recommendations are displayed to a human. This avoids implying an integration that does not exist.
-- **No AI inference:** the rule-based summary is not a generated AI response. Integrating Gemini/Vertex AI would require a secured backend, server-side credentials, access controls, and output evaluation.
-- **Date handling:** use local calendar dates for "today", UTC calendar-day arithmetic for overdue durations, relative synthetic fixtures for evergreen demos, and validation in the JavaScript rules to reject invalid date input.
+The repository's [GitHub Actions workflow](.github/workflows/ci-pages.yml) runs automated tests before deploying the demo to GitHub Pages.
 
-## Limitations / next steps
+## Scope and technical considerations
 
-Not production-ready: no authentication, centralized audit log, database, supplier API, or role-based access control. The browser's local storage is not tamper-proof. A production version would add a backend (e.g., Python/FastAPI), database, authorization, durable event stream, structured monitoring, and a secured optional AI-powered status-draft service with human approval. No measurable operational savings are claimed from the prototype.
+This is a **frontend prototype**, not a production order-management platform. It has no backend, supplier APIs, authentication, shared database, or automatic notifications. Browser storage is local to each device and is not suitable for sensitive information or multi-user coordination.
 
-## Publishing on GitHub Pages
-
-1. Open repository **Settings → Pages**.
-2. Set **Build and deployment → Source → GitHub Actions**.
-3. Push or rerun the **Test and deploy demo** workflow on `main`.
-4. Check the **Actions** tab for a green **tests** job and **deploy** job, then open the [live demo](https://jahnvioberoi.github.io/order-exception-tracker/).
-
-The static site fetches AngularJS from a public CDN; browser access to that CDN is required. No API keys belong in the frontend or this repository.
+AngularJS is an end-of-life framework used here to demonstrate work with legacy frontend technology. Escalations and recommended actions are **rule-based suggestions for human review**, not autonomous decisions; the status report is generated from stored events rather than by an AI model.
